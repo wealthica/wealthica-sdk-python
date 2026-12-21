@@ -28,28 +28,37 @@ class Providers(BaseResource):
         ```
     """
 
-    def get_list(self) -> List[Dict[str, Any]]:
+    def get_list(self, unpublished: Optional[bool] = None) -> List[Dict[str, Any]]:
         """
         Get the list of all supported providers.
+
+        Args:
+            unpublished: False returns only published providers, True only unpublished
+                ones. Both are returned by default.
 
         Returns:
             List of provider objects.
 
         Example:
             ```python
-            providers = wealthica.providers.get_list()
+            providers = wealthica.providers.get_list(unpublished=False)
             for provider in providers:
-                print(f"{provider['name']}: {provider['display_name']}")
+                print(f"{provider['type']}: {provider['name']}")
             ```
         """
-        return self._get("/providers", params={"format": "array"})
+        params: Dict[str, Any] = {"format": "array"}
+        if unpublished is not None:
+            # httpx sends "true" or "false"; the API ignores any other spelling
+            params["unpublished"] = unpublished
+
+        return self._get("/providers", params=params)
 
     def get_one(self, provider_id: str) -> Dict[str, Any]:
         """
-        Get a specific provider by ID/name.
+        Get a specific provider by its type.
 
         Args:
-            provider_id: The provider's unique name (e.g., "questrade", "wealthsimple").
+            provider_id: The provider's `type` (e.g., "questrade", "wealthsimple").
 
         Returns:
             Provider object.
@@ -61,7 +70,7 @@ class Providers(BaseResource):
         Example:
             ```python
             provider = wealthica.providers.get_one("questrade")
-            print(f"Auth type: {provider['auth_type']}")
+            print(f"{provider['name']} uses OAuth: {provider.get('oauth', False)}")
             ```
         """
         if not provider_id or not isinstance(provider_id, str):

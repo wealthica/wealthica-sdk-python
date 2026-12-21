@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- `providers.get_list()` takes an optional `unpublished` argument: `False` returns only published providers, `True` only unpublished ones. Both are still returned by default.
+
+### Fixed
+- The README, docstrings and basic example read provider and institution fields that the API doesn't return (`display_name`, `auth_type`, `provider`, `balances`). They now use the real ones.
+
 ## [1.0.0] - 2026-02-14
 
 ### Added

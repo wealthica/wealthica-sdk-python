@@ -44,14 +44,14 @@ class Institutions(BaseResource):
         Get the list of all institutions for the user.
 
         Returns:
-            List of institution objects with balances and provider info.
+            List of institution objects with their investments (accounts).
 
         Example:
             ```python
             institutions = user.institutions.get_list()
             for inst in institutions:
                 print(f"Institution: {inst['id']}")
-                print(f"Provider: {inst['provider']['display_name']}")
+                print(f"Provider: {inst['type']}")
             ```
         """
         return self._get("/institutions", authenticated=True)
@@ -64,7 +64,7 @@ class Institutions(BaseResource):
             institution_id: The Wealthica institution ID.
 
         Returns:
-            Institution object with balances and provider info.
+            Institution object with its investments (accounts).
 
         Raises:
             WealthicaValidationError: If institution_id is invalid.
@@ -73,7 +73,7 @@ class Institutions(BaseResource):
         Example:
             ```python
             institution = user.institutions.get_one("603522490d2b02001233a5d6")
-            print(f"Provider: {institution['provider']['display_name']}")
+            print(f"Provider: {institution['type']}")
             ```
         """
         if not institution_id or not isinstance(institution_id, str):
