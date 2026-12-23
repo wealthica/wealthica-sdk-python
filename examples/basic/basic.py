@@ -127,21 +127,18 @@ def main() -> None:
                 for inst in institutions:
                     inst_id = inst.get('_id') or inst.get('id') or 'unknown'
                     print(f"Institution: {inst_id}")
-                    provider = inst.get('provider') or inst.get('type') or 'unknown'
-                    if isinstance(provider, dict):
-                        print(f"  Provider: {provider.get('display_name', provider.get('name', 'unknown'))}")
-                    else:
-                        print(f"  Provider: {provider}")
+                    print(f"  Provider: {inst.get('type', 'unknown')}")
                     sync_date = inst.get('sync_date') or 'unknown'
                     print(f"  Last Sync: {sync_date}")
 
-                    balances = inst.get('balances', [])
-                    if balances:
-                        print(f"  Balances ({len(balances)}):")
-                        for balance in balances[:3]:
-                            print(f"    - {balance.get('ticker', '?')}: {balance.get('amount', 0)}")
-                        if len(balances) > 3:
-                            print(f"    ... and {len(balances) - 3} more")
+                    investments = inst.get('investments', [])
+                    if investments:
+                        print(f"  Investments ({len(investments)}):")
+                        for inv in investments[:3]:
+                            value = f"{inv.get('currency_value', 0)} {inv.get('currency', '')}"
+                            print(f"    - {inv.get('type', '?')}: {value}")
+                        if len(investments) > 3:
+                            print(f"    ... and {len(investments) - 3} more")
                     print()
 
                 # ============================================================

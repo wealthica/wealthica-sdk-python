@@ -1,5 +1,6 @@
 """Tests for Wealthica API resources."""
 
+import httpx
 import pytest
 
 from wealthica import Wealthica, WealthicaValidationError
@@ -19,11 +20,41 @@ def user(client):
     u.close()
 
 
+@pytest.fixture
+def sent_requests(client):
+    """Answer every request with an empty list, and record what httpx really sent."""
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(200, json=[])
+
+    client._client.close()
+    client._client = httpx.Client(base_url=client.base_url, transport=httpx.MockTransport(handler))
+    return requests
+
+
 class TestProviders:
     """Test Providers resource."""
 
     def test_providers_available_without_login(self, client):
         assert client.providers is not None
+
+    @pytest.mark.parametrize(
+        "kwargs, query",
+        [
+            ({}, "format=array"),
+            ({"unpublished": None}, "format=array"),
+            ({"unpublished": False}, "format=array&unpublished=false"),
+            ({"unpublished": True}, "format=array&unpublished=true"),
+        ],
+    )
+    def test_get_list_query_string(self, client, sent_requests, kwargs, query):
+        client.providers.get_list(**kwargs)
+
+        assert len(sent_requests) == 1
+        assert sent_requests[0].url.path == "/v1/providers"
+        assert sent_requests[0].url.query.decode() == query
 
     def test_get_one_validates_id(self, client):
         with pytest.raises(WealthicaValidationError, match="provider ID"):

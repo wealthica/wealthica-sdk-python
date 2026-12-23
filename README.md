@@ -81,9 +81,9 @@ user = wealthica.login("user_123")
 # Now you can access user-specific resources
 institutions = user.institutions.get_list()
 for inst in institutions:
-    print(f"Institution: {inst['provider']['display_name']}")
-    for balance in inst.get('balances', []):
-        print(f"  {balance['ticker']}: {balance['amount']}")
+    print(f"Institution: {inst['type']}")
+    for investment in inst['investments']:
+        print(f"  {investment['type']}: {investment['currency_value']} {investment['currency']}")
 ```
 
 ## API Reference
@@ -95,20 +95,28 @@ These APIs don't require user authentication:
 #### Get All Providers
 
 ```python
+# All providers, including unpublished ones
 providers = wealthica.providers.get_list()
 
+# Published providers only (unpublished=True returns only the unpublished ones)
+providers = wealthica.providers.get_list(unpublished=False)
+
 # Each provider includes:
-# - name: unique identifier
-# - display_name: human-friendly name
-# - auth_type: authentication type
-# - credentials: required credential types
+# - type: unique identifier (e.g. "questrade")
+# - name: human-friendly name (e.g. "Questrade"), missing on a few unpublished providers
+# - outage: whether the provider has a known outage
+#
+# These are only set when they apply, so read them with .get():
+# - credentials: required credential fields (username and password if not set)
+# - oauth: True if users connect through OAuth
+# - unpublished: True if the provider is not published
 ```
 
 #### Get a Specific Provider
 
 ```python
 provider = wealthica.providers.get_one("questrade")
-print(f"Auth type: {provider['auth_type']}")
+print(f"{provider['name']} uses OAuth: {provider.get('oauth', False)}")
 ```
 
 ### Institution APIs
@@ -123,7 +131,7 @@ institutions = user.institutions.get_list()
 
 for inst in institutions:
     print(f"ID: {inst['id']}")
-    print(f"Provider: {inst['provider']['display_name']}")
+    print(f"Provider: {inst['type']}")
 ```
 
 #### Get a Specific Institution
